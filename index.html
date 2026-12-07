@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisAura — Automatic 360° Phone-Independent Hidden Camera Detector</title>
+  <style>
+    :root { --bg:#0b0f19; --card:#131a2a; --border:#243049; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --warn:#f59e0b; --danger:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--text); line-height:1.5; padding:16px; }
+    .container { max-width:960px; margin:0 auto; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:16px; background:var(--card); border:1px solid var(--border); border-radius:12px; margin-bottom:16px; }
+    h1 { font-size:1.3rem; color:var(--accent); }
+    .badge { background:rgba(56,189,248,0.15); color:var(--accent); padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:600; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .card h2 { font-size:1rem; margin-bottom:12px; color:#e2e8f0; }
+    label { display:block; font-size:0.85rem; color:var(--muted); margin-bottom:6px; }
+    select, button, input[type="range"] { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:0.92rem; cursor:pointer; }
+    input[type="range"] { padding:4px 0; accent-color:var(--accent); }
+    button.primary { background:var(--accent); color:#0b0f19; font-weight:700; border:none; margin-top:10px; }
+    button.danger { background:rgba(239,68,68,0.15); color:#fca5a5; border:1px solid var(--danger); margin-top:8px; }
+    .meter { margin:10px 0; }
+    .meter-label { display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px; }
+    .bar-bg { height:10px; background:#1e293b; border-radius:999px; overflow:hidden; }
+    .bar-fill { height:100%; width:15%; background:var(--accent); transition:width 0.3s,background 0.3s; }
+    .score-box { text-align:center; padding:16px; border-radius:10px; background:#0f172a; border:1px solid var(--border); margin-top:10px; }
+    .score-num { font-size:2.2rem; font-weight:800; color:var(--text); }
+    .vibe-box { margin-top:10px; padding:10px 12px; border-radius:8px; background:#1e293b; font-size:0.86rem; color:var(--muted); }
+    .vibe-slow { border:1px solid var(--warn); color:#fcd34d; animation:vibrate 0.45s infinite; }
+    .vibe-fast { border:1px solid var(--danger); color:#fca5a5; animation:vibrate 0.14s infinite; }
+    @keyframes vibrate { 0%{transform:translateX(0)} 25%{transform:translateX(-2px)} 50%{transform:translateX(2px)} 75%{transform:translateX(-2px)} 100%{transform:translateX(0)} }
+    .conceal-list { list-style:none; font-size:0.86rem; color:#cbd5e1; }
+    .conceal-list li { padding:6px 0; border-bottom:1px solid var(--border); }
+    .conceal-list li:last-child { border-bottom:none; }
+    .log { font-family:monospace; font-size:0.8rem; background:#090d16; padding:10px; border-radius:8px; height:140px; overflow-y:auto; color:#cbd5e1; border:1px solid var(--border); }
+    footer { text-align:center; font-size:0.8rem; color:var(--muted); margin-top:16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>AegisAura — Automatic 360° Phone-Independent Hidden Camera Detector</h1>
+        <p style="font-size:0.85rem;color:var(--muted);">Full-Room Auto Detection on Entry • Proximity Vibration Locator • Zero Phone • Zero Blinking Lights</p>
+      </div>
+      <span class="badge">Open Innovation • Stealth Hardware Twin</span>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <h2>1. Room Entry &amp; Proximity Simulator</h2>
+        <label for="roomType">Room Environment:</label>
+        <select id="roomType">
+          <option value="1.25">Trial / Changing Room (Auto High Sensitivity)</option>
+          <option value="1.20">Washroom / Restroom (Auto High Sensitivity)</option>
+          <option value="1.15">Hotel Bedroom / Airbnb (Auto Balanced)</option>
+          <option value="1.00">Office / Conference Room (Auto Standard)</option>
+        </select>
+        <button class="primary" id="btnCalibrate">1. Enter Room (Auto-Calibrate Baseline)</button>
+        <button class="danger" id="btnSimulate">2. Detect Hidden Camera in Room</button>
+        <div style="margin-top:12px;">
+          <label for="distSlider">3. Walk Closer to Locate Camera (Vibration Intensity):</label>
+          <input type="range" id="distSlider" min="1" max="100" value="10" disabled />
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);">
+            <span>Room Entrance (Gentle Vibe)</span>
+            <span>Right Near Camera (Strong Vibe)</span>
+          </div>
+        </div>
+        <button id="btnReset" style="margin-top:10px;">Turn Off / Reset to Standby</button>
+      </div>
+      <div class="card">
+        <h2>2. Automatic 360° Sensor Telemetry</h2>
+        <div class="meter"><div class="meter-label"><span>360° RF Burst Sniffer (2.4/5.8 GHz)</span><span id="rfVal">14%</span></div><div class="bar-bg"><div class="bar-fill" id="rfBar"></div></div></div>
+        <div class="meter"><div class="meter-label"><span>CMOS Circuit EM Leakage (Through Covers)</span><span id="emVal">12%</span></div><div class="bar-bg"><div class="bar-fill" id="emBar"></div></div></div>
+        <div class="meter"><div class="meter-label"><span>360° Photodiode IR Spectrum (850/940nm)</span><span id="irVal">10%</span></div><div class="bar-bg"><div class="bar-fill" id="irBar"></div></div></div>
+        <div class="meter"><div class="meter-label"><span>Micro-Thermal / Oscillator Signature</span><span id="opVal">8%</span></div><div class="bar-bg"><div class="bar-fill" id="opBar"></div></div></div>
+      </div>
+      <div class="card">
+        <h2>3. Threat Probability &amp; Proximity Vibration</h2>
+        <div class="score-box" aria-live="polite">
+          <div style="font-size:0.8rem;color:var(--muted);">FULL-ROOM 360° THREAT SCORE</div>
+          <div class="score-num" id="threatScore">12%</div>
+          <div id="threatStatus" style="font-weight:700;margin-top:4px;color:var(--muted);">STANDBY — ROOM CLEAR</div>
+          <div class="vibe-box" id="vibeBox">Stealth Mode: Zero Lights • Zero Body Radiation • Ready in Pocket/Bag/Watch/Belt/Locket</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>4. How Full-Room Auto Detection &amp; Locator Works</h2>
+        <ul class="conceal-list">
+          <li><strong>1. Full-Room Auto Scan on Entry:</strong> Detects hidden cameras anywhere in the room (bulbs, ceiling fans, bed legs, under cots, dustbins, pens, black covers) the instant you walk in.</li>
+          <li><strong>2. Gentle Initial Silent Vibration:</strong> Alerts you discreetly via silent vibration without any lights or sound so nobody nearby knows.</li>
+          <li><strong>3. Proximity Vibration Locator:</strong> As you walk closer to the hidden camera, vibration intensity increases—helping you pinpoint and remove or report it.</li>
+          <li><strong>4. 100% Safe Wearable Carry:</strong> Zero-radiation passive receiver safe for pocket, handbag, watch, belt, locket, or dress clip.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>5. On-Device Encrypted Event Log</h2>
+        <div class="log" id="eventLog">[SYSTEM] AegisAura 360° automatic scanner active. No phone or external lights used.</div>
+      </div>
+    </div>
+    <footer>AegisAura Privacy Engineering • 100% Automatic, Phone-Independent &amp; Zero-Radiation Passive Receiver</footer>
+  </div>
+  <script>
+    const rfBar=document.getElementById('rfBar'),emBar=document.getElementById('emBar'),irBar=document.getElementById('irBar'),opBar=document.getElementById('opBar');
+    const rfVal=document.getElementById('rfVal'),emVal=document.getElementById('emVal'),irVal=document.getElementById('irVal'),opVal=document.getElementById('opVal');
+    const threatScore=document.getElementById('threatScore'),threatStatus=document.getElementById('threatStatus'),vibeBox=document.getElementById('vibeBox');
+    const eventLog=document.getElementById('eventLog'),roomType=document.getElementById('roomType'),distSlider=document.getElementById('distSlider');
+    let cameraActive=false,sensors={rf:14,em:12,ir:10,op:8};
+    function logMsg(m){eventLog.innerHTML='['+new Date().toLocaleTimeString()+'] '+m+'<br>'+eventLog.innerHTML;}
+    function setBar(b,l,v){l.textContent=v+'%';b.style.width=v+'%';b.style.background=v>65?'var(--danger)':v>35?'var(--warn)':'var(--accent)';}
+    function updateDashboard(){
+      setBar(rfBar,rfVal,sensors.rf);setBar(emBar,emVal,sensors.em);setBar(irBar,irVal,sensors.ir);setBar(opBar,opVal,sensors.op);
+      const score=Math.min(99,Math.round(((sensors.rf*0.3)+(sensors.em*0.3)+(sensors.ir*0.25)+(sensors.op*0.15))*Number(roomType.value)));
+      threatScore.textContent=score+'%';vibeBox.classList.remove('vibe-slow','vibe-fast');
+      if(cameraActive){
+        const p=Number(distSlider.value);
+        if(p>=60){threatScore.style.color='var(--danger)';threatStatus.style.color='var(--danger)';threatStatus.textContent='VERY CLOSE TO CAMERA — STRONG VIBRATION!';vibeBox.classList.add('vibe-fast');vibeBox.textContent='STRONG RAPID VIBRATION ('+p+'% Proximity) — Camera Right Nearby! Locate & Remove/Report';}
