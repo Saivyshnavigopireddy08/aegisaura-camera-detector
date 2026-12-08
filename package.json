@@ -1,0 +1,15 @@
+{
+  "name": "aegisaura-privacy-sentinel",
+  "version": "3.0.0",
+  "description": "AegisAura — Open Innovation AI-Powered 360° Privacy & Hidden Camera Sentinel",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "license": "MIT"
+}
